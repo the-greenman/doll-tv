@@ -1,0 +1,1 @@
+{"led-seq-name": "rainbow", "led-period": 100, "pinned_apps": ["app_library", "biwhite~accelisnake", "snake"], "display-name": "greenman", "led-port": "PB13", "led-count": 1, "stats_upload": false, "quicklaunch_firstrun": true, "msgseq": 0, "home_firstrun": true}

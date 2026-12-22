@@ -1,0 +1,5 @@
+# Badge Wi-Fi credentials must never be committed
+wifi.json
+System Volume Information/
+__pycache__/
+*.pyc
