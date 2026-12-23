@@ -9,7 +9,8 @@
 import pyb, stm, buttons, onboard
 
 FLAG = 0x40002854   # RTC backup register 1: survives a reset, cleared on power loss
-LAUNCHER = 0x4C
+LAUNCHER = 0x4C     # next boot: the original launcher
+REPL = 0x52         # next boot: just the REPL, with all RAM free (tools/badgectl.py run)
 
 
 def to_launcher(line):
@@ -18,7 +19,10 @@ def to_launcher(line):
 
 
 buttons.init()
-if stm.mem8[FLAG] == LAUNCHER or buttons.is_pressed("BTN_MENU"):
+if stm.mem8[FLAG] == REPL:
+    stm.mem8[FLAG] = 0
+    print("Doll TV: REPL-only boot")
+elif stm.mem8[FLAG] == LAUNCHER or buttons.is_pressed("BTN_MENU"):
     stm.mem8[FLAG] = 0
     execfile("apps/home/main.py")
 else:

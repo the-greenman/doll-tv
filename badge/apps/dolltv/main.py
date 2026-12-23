@@ -19,7 +19,10 @@ from dtv_core import *
 # Only one channel is loaded at a time. Loading dependencies one by one,
 # with gc.collect() between, avoids running out of RAM while compiling.
 PUPPETS = ("dtv_stage", "dtv_puppet", "dtv_person")
-CHANNELS = (("dtv_show", "Show", PUPPETS), ("dtv_sunny", "Sunny", ()),
+# Show player from Doll TV Studio (studio/targets/tilda-mk3/runtime), installed by
+# tools/install_build.py. Plays tv/show/; shows "No show yet" when that is empty.
+STUDIO = ("dtv_rig", "dtv_set", "dtv_load", "dtv_dir")
+CHANNELS = (("dtv_play", "Play", STUDIO), ("dtv_show", "Show", PUPPETS), ("dtv_sunny", "Sunny", ()),
             ("dtv_fish", "Fish", ()), ("dtv_news", "News", ()),
             ("dtv_misc", "Disco", ()), ("dtv_misc", "Photos", ()),
             ("dtv_misc", "TestCard", ()))
