@@ -1,0 +1,170 @@
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+[hidden] { display: none !important; }
+body:not(.more) .extra { display: none !important; }
+body { font: 16px/1.3 system-ui, "Segoe UI", sans-serif; background: #2b2540; color: #222; display: flex; flex-direction: column; overscroll-behavior: none; }
+button, select, input, textarea { font: inherit; }
+button { min-height: 44px; min-width: 44px; padding: 6px 12px; border: 0; border-radius: 12px; background: #e9e4f5; color: #2b2540; cursor: pointer; }
+button:active { transform: scale(0.96); }
+button.on { background: #ffcf40; box-shadow: inset 0 0 0 3px #b8860b; }
+button.go { background: #3fb950; color: #fff; font-weight: 700; }
+button.stop { background: #e5484d; color: #fff; font-weight: 700; }
+button.big { font-size: 18px; font-weight: 700; }
+button.small { min-height: 34px; min-width: 34px; padding: 2px 8px; border-radius: 8px; }
+select, input[type=text], input[type=number] { min-height: 40px; border-radius: 10px; border: 2px solid #c9c1e0; padding: 4px 8px; background: #fff; }
+.spacer { flex: 1; }
+
+header { display: flex; align-items: center; gap: 10px; padding: 6px 12px; color: #fff; }
+header h1 { font-size: 20px; margin: 0; }
+#crumb { flex: 1; font-size: 18px; font-weight: 600; color: #ffcf40; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: 290px minmax(0, 1fr) 300px; grid-template-rows: minmax(0, 1fr); gap: 8px; padding: 0 8px 8px; }
+main > * { background: #f7f5fc; border-radius: 16px; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+
+/* library */
+#lib { flex-direction: row; }
+#tabs { display: flex; flex-direction: column; gap: 6px; padding: 6px; width: 88px; flex: none; overflow-y: auto; background: #e9e4f5; }
+#tabs button { flex: 1 1 0; min-height: 58px; max-height: 84px; padding: 4px 2px; font-size: 28px; line-height: 1.1; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #fff; }
+#tabs button.on { background: #ffcf40; }
+#tabs button span { font-size: 13px; font-weight: 700; }
+#libBody { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+#list { flex: 1; overflow-y: auto; padding: 6px 6px 0; }
+#list .fold { display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; margin: 6px 0 4px; padding: 4px 8px; background: #e9e4f5; font-weight: 700; color: #4a3f7a; position: relative; }
+#list .fold.open { background: #d9d0f0; }
+#list .fold .name { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.15; }
+#list .fold .count { font-size: 13px; font-weight: 400; color: #6b5fa0; background: #fff; border-radius: 10px; padding: 0 7px; }
+#list .fold .arrow { width: 14px; }
+#list .item { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; margin-bottom: 4px; padding: 4px 8px; background: #fff; }
+#list .item.on { background: #ffcf40; }
+#list .item canvas, #list .item img { width: 52px; height: 39px; border-radius: 6px; background: #ddd; object-fit: cover; flex: none; }
+#list .empty { color: #777; padding: 12px 6px; }
+#newItem { margin: 6px; }
+
+/* work area */
+#work { padding: 8px; gap: 8px; }
+#workScroll { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+#stageWrap { position: relative; align-self: center; width: min(100%, calc(46vh * 4 / 3)); flex: none; }
+#stage { width: 100%; display: block; border-radius: 14px; border: 6px solid #2b2540; background: #000; touch-action: none; }
+#hint { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); background: #ffcf40; padding: 6px 14px; border-radius: 20px; font-weight: 700; pointer-events: none; white-space: nowrap; }
+#transport { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: none; }
+#editor { flex: none; display: flex; flex-direction: column; gap: 8px; }
+.row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.row > b { font-size: 13px; color: #6b5fa0; min-width: 52px; }
+.note { color: #6b5fa0; font-size: 14px; }
+.swatch { min-width: 34px; min-height: 34px; padding: 0; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #999; }
+.swatch.on { box-shadow: 0 0 0 4px #2b2540; }
+input[type=color] { width: 44px; height: 40px; padding: 0; border: 0; background: none; }
+input[type=range] { min-height: 40px; }
+
+/* timeline */
+#beats { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; align-items: flex-start; }
+.beat { flex: none; width: 150px; background: #e9e4f5; border-radius: 12px; padding: 4px; display: flex; flex-direction: column; gap: 4px; }
+.beat.now { background: #ffcf40; }
+.beat .head { display: flex; align-items: center; gap: 2px; font-weight: 700; color: #6b5fa0; }
+.beat .head span { flex: 1; padding-left: 4px; }
+.step { background: #fff; text-align: left; font-size: 14px; padding: 6px 8px; min-height: 40px; width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.addStep { background: transparent; border: 2px dashed #a79bd0; min-height: 36px; }
+#addBeat { flex: none; align-self: stretch; min-width: 70px; border: 2px dashed #a79bd0; background: transparent; }
+#story { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 10px; align-items: stretch; scroll-snap-type: x proximity; cursor: grab; }
+#story.dragging, #showBar .strip.dragging { cursor: grabbing; user-select: none; scroll-snap-type: none; }
+.sceneCard { flex: none; width: 152px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: #e9e4f5; border-radius: 12px; padding: 6px; scroll-snap-align: start; }
+.sceneCard.now { background: #ffcf40; }
+.sceneCard .pic { padding: 2px; background: none; }
+.sceneCard canvas { width: 136px; height: 102px; border-radius: 8px; display: block; }
+.sceneCard .label { font-weight: 600; text-align: center; line-height: 1.15; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; min-height: 2.3em; }
+.sceneCard.add { justify-content: center; background: transparent; border: 2px dashed #a79bd0; }
+.sceneCard.add select { max-width: 100%; }
+
+
+/* how full is the tiny TV */
+.fit { display: inline-flex; align-items: center; gap: 6px; background: #fff; }
+.fit.near { background: #fff3cd; }
+.fit.over { background: #ffd9d9; font-weight: 700; }
+.fitbar { display: inline-block; width: 70px; height: 12px; border-radius: 6px; background: #ddd8ea; overflow: hidden; flex: none; }
+.fitbar i { display: block; height: 100%; background: #3fb950; }
+.fitbar.near i { background: #f0a020; }
+.fitbar.over i { background: #e5484d; }
+.fitbar.part i { background: #6b5fa0; }
+.fitrow { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+.fitrow > :first-child { flex: 1; min-width: 0; text-align: left; }
+.fitrow.small { margin: 2px 0 2px 12px; font-size: 14px; }
+.fitrow .fitbar { width: 120px; }
+#list .item { position: relative; }
+.fitdot { position: absolute; right: 6px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: #f0a020; border: 2px solid #fff; }
+.fitdot.over { background: #e5484d; }
+
+/* chat */
+#chatHead { display: flex; align-items: center; gap: 4px; padding: 6px 10px; font-weight: 700; color: #6b5fa0; }
+#msgs { flex: 1; min-height: 0; overflow-y: auto; padding: 0 8px; display: flex; flex-direction: column; gap: 6px; }
+.msg { flex: none; max-width: 92%; padding: 8px 12px; border-radius: 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg.you { align-self: flex-end; background: #6b5fa0; color: #fff; border-bottom-right-radius: 4px; }
+.msg.claude { align-self: flex-start; background: #fff; border-bottom-left-radius: 4px; font-size: 17px; }
+.msg.doing { align-self: flex-start; background: none; color: #8a80b0; font-size: 13px; padding: 0 12px; font-style: italic; }
+.msg.error { align-self: center; background: #ffe0e0; color: #a00; }
+#busy { padding: 4px 16px; color: #6b5fa0; font-style: italic; }
+.dots::after { content: "…"; animation: dots 1.2s steps(4, end) infinite; display: inline-block; overflow: hidden; vertical-align: bottom; width: 0; }
+@keyframes dots { to { width: 1.2em; } }
+#chatRow { display: flex; gap: 6px; padding: 8px; align-items: flex-end; }
+#say { flex: 1; min-width: 0; border-radius: 12px; border: 2px solid #c9c1e0; padding: 8px; resize: none; }
+#mic.on { background: #e5484d; color: #fff; }
+
+/* dialog */
+dialog { border: 0; border-radius: 18px; padding: 16px; max-width: min(92vw, 560px); width: 100%; }
+dialog::backdrop { background: rgba(30, 20, 60, 0.6); }
+dialog h2 { margin: 0 0 10px; font-size: 20px; }
+dialog .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin: 8px 0; }
+dialog .grid button { min-height: 64px; font-size: 17px; }
+dialog .foot { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+dialog label { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+dialog input[type=text] { flex: 1; }
+dialog ul { padding-left: 20px; }
+dialog code { background: #eee; padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
+
+#oops { position: fixed; left: 8px; bottom: 8px; background: #a00; color: #fff; padding: 6px 12px; border-radius: 10px; z-index: 9; max-width: 70vw; }
+
+@media (max-width: 900px) {
+  main { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-rows: auto; overflow-y: auto; }
+  #lib { flex-direction: column; }
+  #tabs { flex-direction: row; width: auto; }
+  main > * { overflow: visible; }
+  #list { max-height: 30vh; }
+  #msgs { max-height: 40vh; }
+}
+#list .fold .fitdot { position: static; flex: none; }
+@media (min-width: 901px) and (max-width: 1100px) {
+  main { grid-template-columns: 270px minmax(0, 1fr) 250px; }
+  #tabs { width: 80px; }
+}
+
+/* which show is being worked on, and its scenes in order */
+#showBar { display: flex; align-items: center; gap: 6px; flex: none; background: #2b2540; border-radius: 14px; padding: 5px; }
+#showBar .showName { flex: none; max-width: 34%; background: #ffcf40; font-weight: 700; display: flex; align-items: center; gap: 4px; text-align: left; line-height: 1.15; }
+#showBar .showName.on { box-shadow: inset 0 0 0 3px #fff; }
+#showBar .showName span { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+#showBar .strip { flex: 1; min-width: 0; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+#showBar .frame { flex: none; padding: 2px; min-width: 0; min-height: 0; background: #4a3f7a; color: #fff; display: flex; flex-direction: column; align-items: center; font-size: 12px; font-weight: 700; border-radius: 8px; }
+#showBar .frame canvas { width: 44px; height: 33px; border-radius: 6px; display: block; }
+#showBar .frame.on { background: #ffcf40; color: #2b2540; box-shadow: none; }
+#showBar button:disabled { opacity: 0.35; }
+
+/* theatre mode: the stage fills the screen */
+#theatreClose, #theatreEnd { display: none; }
+body.theatre #stageWrap { position: fixed; inset: 0; z-index: 20; width: auto; background: #000; display: grid; place-items: center; }
+body.theatre #stage { width: min(100vw, calc(100vh * 4 / 3)); border: 0; border-radius: 0; }
+body.theatre #hint { display: none; }
+body.theatre #theatreClose { display: block; position: fixed; top: 12px; right: 12px; z-index: 22; background: rgba(255, 255, 255, 0.25); color: #fff; font-size: 22px; min-width: 56px; min-height: 56px; border-radius: 50%; }
+body.theatre #theatreEnd:not([hidden]) { display: flex; position: fixed; inset: 0; z-index: 21; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: rgba(20, 14, 40, 0.75); color: #fff; }
+body.theatre #theatreEnd div { font-size: 48px; font-weight: 700; }
+body.theatre #theatreEnd button { min-width: 220px; min-height: 60px; font-size: 22px; }
+
+/* story view: a smaller stage, so the whole line of scenes fits underneath without scrolling down */
+body[data-kind=shows]:not(.theatre) #stageWrap { width: min(100%, max(220px, calc((100vh - 425px) * 4 / 3))); }
+/* scene view: a slightly smaller stage, so the first steps show above the show bar */
+body[data-kind=scenes]:not(.theatre) #stageWrap { width: min(100%, calc(38vh * 4 / 3)); }
+
+/* making a video */
+.vbar { height: 18px; border-radius: 9px; background: #e9e4f5; overflow: hidden; margin: 12px 0; }
+.vbar i { display: block; height: 100%; width: 0; background: #3fb950; transition: width 0.2s; }
+.vshow { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; background: #000; }
+a.btn { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 12px; border-radius: 12px; text-decoration: none; background: #e9e4f5; color: #2b2540; }
+a.btn.go { background: #3fb950; color: #fff; font-weight: 700; }

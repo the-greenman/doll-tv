@@ -103,8 +103,52 @@ The fix is in `deploy.ps1`:
 - Every Mk3 repo was last updated in January 2017. There's no newer firmware and no community port.
 - Contacts: badge@emfcamp.org, Matrix `#badge:emfcamp.org`.
 
+## TiLDA Mk4 (EMF Camp 2018), 2026-12-23
+
+One Mk4 badge. Its original files are in `original-badge-2018/` (66 files, pulled with `badgectl.py pull` and checked by SHA-256; `wifi.json` left out). **Doll TV now runs on it** and has taken over the badge: it boots into the TV, and MENU opens the stock app list.
+
+- **USB:** `1CBE:0007` (Texas Instruments), serial number `TILDA_`. It shows up as a serial port (COM6) and a USB drive.
+- **Firmware:** `MicroPython 6b4b544 on 2018-08-31; TiLDA Mk4 with TI MSP432E4`, running on TI-RTOS 2.10, at 120 MHz.
+- **RAM:** about **7.5 MB free** (49 KB used at the home screen), against 42 KB on the Mk3.
+- **Flash:** about 1 MB, with about 685 KB free. The badge holds the stock apps and a `wifi.json`, which must not be read or copied.
+- **Display:** 240×320 portrait by default (orientation 270). `ugfx.orientation(0)` or `(180)` makes it 320×240 landscape, which is what Doll TV uses. Whether 0 or 180 is the right way up still needs checking by eye. `get_pixel()` always returns 0.
+- **Graphics:** `ugfx` has the Mk3's calls, plus `fill_polygon`, `fill_ellipse`, `arc`, `display_image` and `stream_*`.
+- **Drawing is slower than on the Mk3:**
+  - Full-screen clear: 78 ms (Mk3: 18 ms)
+  - r20 filled circle: 5.7 ms (Mk3: 0.5 ms)
+  - Small triangle: 4 ms
+  - Dirty-rectangle drawing matters even more here.
+  - `ugfx.spi_clk(40000000)` speeds up the display link from about 30 MHz: a full-screen fill drops to 55 ms. Going faster gives nothing more. Circles stay at about 4.7 ms, because they're limited by the processor.
+- **Booting:** `boot.py` runs, in order:
+  - `main.py` at the root if there is one;
+  - otherwise the app named in `once.txt` (deleted after one use);
+  - otherwise the app named in `default_app.txt`;
+  - otherwise the `home*` app.
+
+  A file named `no_boot` gives one boot straight to the REPL. So booting into the TV needs only `default_app.txt`, with no RTC-register trick.
+- **Buttons:** `buttons.is_pressed(tilda.Buttons.BTN_A)`. Button names are mixed case (`BTN_Menu`, `JOY_Center`). The phone keypad adds `BTN_0`–`BTN_9`, `BTN_Star`, `BTN_Hash`, `BTN_Call` and `BTN_End`. Interrupts are disabled in `lib/buttons.py`.
+- **Other APIs:** `time.ticks_ms()` (no `pyb`), `machine.reset()`, `os.sync()`. The apps use `lib/app.py` and `ugfx_helper`. MENU resets the badge unless an app calls `tilda.Buttons.disable_menu_reset()`.
+- **Firmware quirks:**
+  - `open(p, 'rb').read()` ignores the `b`: it returns a `str`, decoded as UTF-8, and loses bytes (11,112 of a 14,722-byte PNG). `read(n)` counts characters. Use `readinto()` for binary data.
+  - The console sometimes inserts line breaks into long output (around 128 characters).
+  - Output must be read in bulk on Windows: reading it one byte at a time is too slow and loses data.
+- **App metadata:** the launcher reads a docstring, then `___name___ = "..."` lines, at the top of `main.py`. Anything else there makes it fail. The Mk3 needs `### Key: value` lines first instead, so the Mk4 gets its own small `main.py` (see below).
+- **How Doll TV is laid out on the Mk4** (`badgectl.py layout()`):
+  - `badge/apps/dolltv/*` goes to `dolltv/`, with the shared `main.py` sent as `dtv_main.py`.
+  - `badge/tv/` goes to `tv/`.
+  - `badge-mk4/` goes on top: `default_app.txt` (boot into the TV), and `dolltv/main.py` (the Mk4 header, which imports `dtv_main`).
+  - `dolltv/dtv_hw.py` handles buttons, landscape, the SPI clock and MENU (which writes `once.txt` = `launcher` and resets).
+  - `dolltv/pyb.py` stands in for `pyb` (`millis`, `delay`, `rng`), so the shared code and the Studio runtime run unchanged.
+- **Measured on the Mk4:**
+  - `channel_cycle.py`: all 8 channels, twice, no errors. Worst frame is 25–75 ms for most channels. Play's first frame takes about 0.8 s, because it loads the scene.
+  - `studio_show.py`: 7.6 MB free.
+  - Each tick takes 67 ms on average, with 156 ms at worst, against an 83 ms budget. Because the player doesn't make up lost time, the show plays at **×0.74**. See `docs/STUDIO-REVIEW.md`.
+- **Frame pause:** `dtv_hw.FRAME_GAP` is the pause after each frame: 30 ms on the Mk3 (as before) and 0 on the Mk4.
+
 ## Open items
 
-- Studio shows play on badge 1 (channel 1, measured). Still to do: deploy to badges 2 and 3, and check on screen that Menu still opens the launcher.
+- Studio shows play on Mk3 badge 1 (channel 1, measured) and on the Mk4 (too slowly, ×0.74).
+- **The Mk3 changes since the last Mk3 test are untested on a Mk3:** the `dtv_hw` layer in `main.py`, and `readinto()` in `badgectl`'s checksums. Run `badgectl.py deploy`, then both devtests, on a Mk3.
+- Check on screen, on both models: which landscape orientation is upright on the Mk4, the buttons, and that MENU opens the launcher. Still to do: the other two Mk3 badges.
 - Firmware rebuild on modern MicroPython: not started. Phase 0 is backing up the flash and reading the LCD ID.
 - Precompiling `.mpy` files: blocked on having a compiler toolchain (a container is planned).

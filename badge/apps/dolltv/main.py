@@ -12,7 +12,10 @@
 #   MENU                : back to the badge launcher
 # Photo channel: put 320x240 BMP files (256-colour keeps them small) in /tv
 
-import sys, gc, ugfx, pyb, buttons
+import sys
+sys.path.append("/flash/dolltv")   # Mk4: apps live in /flash/<app>; the Mk3's loader sets its own path
+import gc, ugfx, pyb               # on the Mk4, pyb is the stand-in dolltv/pyb.py
+import dtv_hw as hw                # buttons and screen set-up, one version per badge model
 from dtv_core import *
 
 # (module, class, modules to load first) for each channel.
@@ -61,20 +64,22 @@ class TV:
 
     def power_off(self):
         crt_off()
-        while not buttons.is_triggered("BTN_B"):
+        while not hw.triggered("BTN_B"):
+            hw.poll()
             pyb.delay(50)
         ugfx.backlight(100)
         self.tune()
 
     def check_buttons(self):
         change = 0
-        if buttons.is_triggered("BTN_B"):
+        hw.poll()
+        if hw.triggered("BTN_B"):
             self.power_off()
-        elif buttons.is_triggered("BTN_A") or buttons.is_triggered("JOY_RIGHT"):
+        elif hw.triggered("BTN_A") or hw.triggered("JOY_RIGHT"):
             change = 1
-        elif buttons.is_triggered("JOY_LEFT"):
+        elif hw.triggered("JOY_LEFT"):
             change = -1
-        elif buttons.is_triggered("JOY_CENTER"):
+        elif hw.triggered("JOY_CENTER"):
             self.auto = not self.auto
             self.tune("AUTO" if self.auto else "HOLD")
         elif self.auto and pyb.millis() - self.last > AUTO_MS:
@@ -85,8 +90,7 @@ class TV:
 
 
 def main():
-    ugfx.init()
-    buttons.init()
+    hw.init()
     tv = TV()
     tv.tune()
     f = 0
@@ -94,7 +98,7 @@ def main():
         tv.check_buttons()
         tv.chan.step(f)
         f += 1
-        pyb.delay(30)
+        pyb.delay(hw.FRAME_GAP)
 
 
 main()

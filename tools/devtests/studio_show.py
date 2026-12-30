@@ -2,17 +2,21 @@
 #   python3 tools/badgectl.py run tools/devtests/studio_show.py --timeout 120
 #
 # Loads the player the way main.py does (one module at a time with gc.collect()), then
-# calls Play.step(f) at the TV's real pace (step + pyb.delay(30) per frame, as in main.py).
+# calls Play.step(f) at the TV's real pace (step + pyb.delay(dtv_hw.FRAME_GAP) per frame, as in main.py).
 # The player paces itself (show.dtv gives ms per tick), so per scene this reports: ticks,
 # seconds taken, seconds intended (ticks * ms per tick), worst and average time of a frame
 # that drew a tick, and the lowest free memory seen.
-import sys, gc, pyb, ugfx
+import sys, os
+try:
+    os.stat('dolltv'); APP = 'dolltv'          # Mk4 (EMF 2018)
+except OSError:
+    APP = 'apps/dolltv'                        # Mk3 (EMF 2016)
+sys.path.append('/flash/' + APP)
+import gc, pyb, ugfx, dtv_hw
 
-FRAME_DELAY = 30    # must match pyb.delay() in badge/apps/dolltv/main.py
-MAX_FRAMES = 3000
+MAX_MS = 120000      # give up after this long
 
-sys.path.append('/flash/apps/dolltv')
-ugfx.init()
+dtv_hw.init()
 gc.collect()
 print('FREE_START', gc.mem_free())
 for m in ('dtv_core', 'dtv_rig', 'dtv_set', 'dtv_load', 'dtv_dir', 'dtv_play'):
@@ -25,9 +29,10 @@ p = dtv_play.Play()
 p.start()
 print('SCENES', p.n, 'MS_PER_TICK', p.ms)
 scene = 0
-ticks = 0; worst = 0; total = 0; low = 99999; t0 = None
+ticks = 0; worst = 0; total = 0; low = 1 << 30; t0 = None
 f = 0
-while p.n and scene < p.n and f < MAX_FRAMES:
+T_START = pyb.millis()
+while p.n and scene < p.n and pyb.millis() - T_START < MAX_MS:
     before = p.t
     t = pyb.millis()
     try:
@@ -52,8 +57,8 @@ while p.n and scene < p.n and f < MAX_FRAMES:
             print('SCENE %d: %d ticks, took %.2fs, intended %.2fs (x%.2f speed), tick frame avg %d ms worst %d ms, min free %d'
                   % (scene, ticks, secs, want, want / secs, total // max(1, ticks - 1), worst, low))
             scene += 1
-            ticks = 0; worst = 0; total = 0; low = 99999; t0 = None
-    pyb.delay(FRAME_DELAY)
-if f >= MAX_FRAMES:
-    print('STOPPED after', MAX_FRAMES, 'frames')
+            ticks = 0; worst = 0; total = 0; low = 1 << 30; t0 = None
+    pyb.delay(dtv_hw.FRAME_GAP)
+if scene < p.n:
+    print('STOPPED after', MAX_MS // 1000, 's')
 print('DONE')

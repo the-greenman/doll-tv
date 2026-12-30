@@ -1,7 +1,9 @@
 # Doll TV
 
-A tiny TV for a doll house, running on an EMF Camp 2016 badge (TiLDA Mk3,
-STM32L475, 320x240 LCD, MicroPython v1.8.1 from the badge firmware).
+A tiny TV for a doll house, running on EMF Camp badges: the 2016 TiLDA Mk3 (STM32L475,
+320x240 LCD, MicroPython v1.8.1 from the badge firmware) and the 2018 TiLDA Mk4
+(TI MSP432E4, EMF's 2018 MicroPython; the screen is turned to 320x240 landscape).
+Badge-specific code is in `dtv_hw.py`: one version per model.
 
 ## Layout
 
@@ -22,7 +24,9 @@ STM32L475, 320x240 LCD, MicroPython v1.8.1 from the badge firmware).
   - `devtests/` holds the on-badge tests (`badgectl.py run tools/devtests/<test>.py`).
 - `deploy.ps1` copies `badge/` to the badge over the USB drive on Windows and resets it. `-Run` also starts the TV.
 - `wsl-attach.ps1` hands the badge to WSL with usbipd (`-Detach` gives it back to Windows).
-- `original-badge-2016/` is a snapshot of the badge as found, without `wifi.json`.
+- `badge-mk4/` holds the files only the TiLDA Mk4 (EMF 2018) gets: `default_app.txt`, its own `dolltv/main.py`,
+  `dolltv/dtv_hw.py`, and a `pyb.py` stand-in. `badgectl.py` maps everything into the Mk4's layout.
+- `original-badge-2016/` and `original-badge-2018/` are snapshots of the badges as found, without `wifi.json`.
 
 ## Controls
 

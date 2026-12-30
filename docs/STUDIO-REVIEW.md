@@ -23,6 +23,15 @@ The starter show ("My First Show", scene "Hello!": Poppy, Theo, Biscuit, a ball 
 
 **Still open from the list below:** #6 with more puppets (the starter show has three), #7, #8 apart from the PIN, #10, #11, #12. #1, #3, #4 and #9 are answered in `docs/CHANGELOG.md` (2026-12-22). #5 is answered above. #2 is done: the player is channel 1.
 
+## TiLDA Mk4 (EMF 2018) results, 2026-12-23
+
+Doll TV and your `tilda-mk3` build now also run on a TiLDA Mk4, unchanged: the badge side supplies a `pyb.py` stand-in with `millis`, `delay` and `rng`. See the Mk4 section of `docs/STATUS.md`.
+
+- **Too slow:** each tick averages 67 ms, with 156 ms at worst, against 83 ms. The show plays at **×0.74**, because `Play.step` never makes up lost time: `self.t = max(self.t + self.ms, now - self.ms)`. Suggestion: when behind, advance the Director several ticks and draw only the last one. Then the speed stays right and only the smoothness drops.
+- **Memory:** about 7.6 MB is free. A `tilda-mk4` target could drop the memory budget and allow larger scenes, but drawing speed is the limit there (circles about 4.7 ms, full-screen fill 55 ms).
+- **Binary files:** on this firmware `open(.., 'rb').read()` returns a `str` and loses bytes. Text `.dtv` files are fine. If the runtime ever reads binary files, use `readinto()`.
+- **Please keep the runtime's badge APIs to** `ugfx`, `gc`, `pyb.millis`, `pyb.delay` and `pyb.rng`, or record new ones in `docs/CHANGELOG.md` so the Mk4 stand-in can follow.
+
 ## Must fix before shows play correctly on a badge
 
 1. **Playback speed (likely about 2× too fast).** `targets/tilda-mk3/index.js` sets `TICKS = 12` per second and converts every duration with it. `dtv_play.Play.step()` is called once per Doll TV frame, and `main.py` runs about 20–30 frames a second (one `step()` plus `pyb.delay(30)`). Nothing in the runtime paces ticks, so all timing would run about 2× fast. Suggested fix: `Play.step` runs `Director.step()` only when `pyb.millis()` has passed the next tick time (and skips frames when it's behind), so durations match `TICKS` whatever the frame rate. The badge agent will measure the real rate with `tools/devtests/studio_show.py`.

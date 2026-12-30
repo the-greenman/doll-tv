@@ -1,0 +1,8 @@
+{
+  "name": "dolltv-studio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Doll TV Studio: make puppet shows with Claude and send them to tiny TVs",
+  "scripts": { "start": "node server.js", "test": "node test/smoke.js" },
+  "engines": { "node": ">=18" }
+}

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Doll TV Studio</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>📺 Doll TV Studio</h1>
+  <div id="crumb"></div>
+  <button id="undo" title="Undo the last change">↶ Undo</button>
+  <button id="watch" class="go" title="Watch the show on the whole screen">🍿 Watch</button>
+  <button id="mkvideo" title="Make a video of the show to keep or share">🎞 Video</button>
+  <button id="sendtv">📺 Send to TV</button>
+</header>
+<main>
+  <aside id="lib">
+    <nav id="tabs"></nav>
+    <div id="libBody">
+      <div id="list"></div>
+      <button id="newItem" class="big">＋ New</button>
+    </div>
+  </aside>
+  <section id="work">
+    <div id="workScroll">
+    <div id="stageWrap"><canvas id="stage" width="960" height="720"></canvas><div id="hint" hidden></div>
+      <button id="theatreClose" title="Stop watching">✕</button>
+      <div id="theatreEnd" hidden><div>🎉 The End</div><button id="theatreAgain" class="go big">↻ Watch again</button><button id="theatreDone" class="big">Finish</button></div>
+    </div>
+    <div id="transport">
+      <button id="play" class="go">▶ Play</button>
+      <button id="stopAll" class="stop">■ STOP</button>
+      <button id="tvfit" class="fit" title="How full is the tiny TV?" hidden></button>
+      <span class="spacer"></span>
+      <button id="moreBtn" title="Show or hide the extra controls">⚙ More</button>
+      <label id="tvlookWrap" class="extra"><input type="checkbox" id="tvlook"> Tiny TV look</label>
+      <span id="itemTools" class="extra">
+        <button data-do="rename">✏ Name</button>
+        <button data-do="group">🏷 Group</button>
+        <button data-do="copy">⧉ Copy</button>
+        <button data-do="delete">🗑</button>
+      </span>
+    </div>
+    <div id="editor"></div>
+    </div>
+    <div id="showBar" hidden></div>
+  </section>
+  <aside id="chat">
+    <div id="chatHead">Claude <span class="spacer"></span>
+      <button id="aloud" title="Read Claude's answers out loud">🔈</button>
+      <button id="newChat" title="Start a fresh chat">🧹</button>
+    </div>
+    <div id="msgs"></div>
+    <div id="busy" hidden>Claude is working<span class="dots"></span></div>
+    <div id="chatRow">
+      <button id="mic" title="Talk" hidden>🎤</button>
+      <textarea id="say" rows="2" placeholder="Tell Claude what to make…"></textarea>
+      <button id="sendMsg" class="go">➤</button>
+    </div>
+  </aside>
+</main>
+<dialog id="dlg"></dialog>
+<input type="file" id="photoInput" accept="image/*" hidden>
+<div id="oops" hidden></div>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+<script src="tvfit.js"></script>
+<script src="sketch.js"></script>
+<script src="puppet-editor.js"></script>
+<script src="scene-editor.js"></script>
+<script src="other-editors.js"></script>
+<script src="theatre.js"></script>
+<script src="video.js"></script>
+<script>App.start();</script>
+</body>
+</html>
